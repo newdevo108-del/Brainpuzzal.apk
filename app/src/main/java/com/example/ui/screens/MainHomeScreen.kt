@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import com.example.ui.theme.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,11 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Leaderboard
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
@@ -173,7 +170,7 @@ fun MainHomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Campaign,
+                                imageVector = AppIcons.Campaign,
                                 contentDescription = "Announcement",
                                 tint = BrandBlue,
                                 modifier = Modifier.size(20.dp)
@@ -255,7 +252,7 @@ fun MainHomeScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Rounded.CalendarMonth,
+                                        imageVector = AppIcons.CalendarMonth,
                                         contentDescription = "Daily Challenge Calendar",
                                         tint = TrophyGold,
                                         modifier = Modifier.size(28.dp)
@@ -345,7 +342,7 @@ fun MainHomeScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Leaderboard,
+                                        imageVector = AppIcons.Leaderboard,
                                         contentDescription = "Global Leaderboard",
                                         tint = Color(0xFF4F46E5),
                                         modifier = Modifier.size(28.dp)
@@ -438,7 +435,7 @@ fun MainHomeScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Rounded.EmojiEvents,
+                                imageVector = AppIcons.EmojiEvents,
                                 contentDescription = "Challenges",
                                 tint = TrophyGold,
                                 modifier = Modifier.size(20.dp)

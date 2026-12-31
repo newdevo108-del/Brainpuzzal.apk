@@ -1,6 +1,7 @@
 package com.example
 
 import android.os.Bundle
+import com.example.ui.theme.AppIcons
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -13,10 +14,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
@@ -483,7 +482,7 @@ private fun BrainPuzzleShell(
                         },
                         icon = {
                             Icon(
-                                imageVector = if (currentTab == BottomTab.DAILY) Icons.Rounded.CalendarMonth else Icons.Outlined.CalendarToday,
+                                imageVector = if (currentTab == BottomTab.DAILY) AppIcons.CalendarMonth else AppIcons.CalendarToday,
                                 contentDescription = "Daily"
                             )
                         },

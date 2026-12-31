@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import com.example.ui.theme.AppIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -25,13 +26,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -369,7 +367,7 @@ private fun AdminUsersTab(
                                         onUpdateUser(uid, user.currentLevel, user.totalScore, !user.banned)
                                     }) {
                                         Icon(
-                                            imageVector = if (user.banned) Icons.Rounded.CheckCircle else Icons.Rounded.Block,
+                                            imageVector = if (user.banned) Icons.Rounded.CheckCircle else AppIcons.Block,
                                             contentDescription = if (user.banned) "Unban user" else "Ban user",
                                             tint = if (user.banned) TrophyGreen else DangerRed
                                         )
@@ -452,7 +450,7 @@ private fun AdminUsersTab(
                                     onUpdateGuest(gid, guest.currentLevel, guest.totalScore, !guest.banned)
                                 }) {
                                     Icon(
-                                        imageVector = if (guest.banned) Icons.Rounded.CheckCircle else Icons.Rounded.Block,
+                                        imageVector = if (guest.banned) Icons.Rounded.CheckCircle else AppIcons.Block,
                                         contentDescription = if (guest.banned) "Unban guest" else "Ban guest",
                                         tint = if (guest.banned) TrophyGreen else DangerRed
                                     )
@@ -1089,7 +1087,7 @@ private fun AdminAppConfigTab(
                         .background(BrandBlue),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Groups, contentDescription = null, tint = Color.White)
+                    Icon(AppIcons.Groups, contentDescription = null, tint = Color.White)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column {
@@ -1127,7 +1125,7 @@ private fun AdminAppConfigTab(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Tune,
+                                imageVector = AppIcons.Tune,
                                 contentDescription = "Game Control",
                                 tint = BrandBlue,
                                 modifier = Modifier.size(20.dp)

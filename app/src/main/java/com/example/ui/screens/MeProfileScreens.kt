@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import com.example.ui.theme.AppIcons
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,26 +26,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
-import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.AssignmentTurnedIn
-import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Leaderboard
-import androidx.compose.material.icons.rounded.ManageAccounts
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -250,7 +239,7 @@ fun MeProfileScreen(
                             modifier = Modifier.testTag("me_sign_out_button")
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                imageVector = AppIcons.Logout,
                                 contentDescription = "Sign out",
                                 tint = InkSecondary
                             )
@@ -284,7 +273,7 @@ fun MeProfileScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.AdminPanelSettings,
+                                imageVector = AppIcons.AdminPanelSettings,
                                 contentDescription = "Admin Control Panel",
                                 tint = Color.White,
                                 modifier = Modifier.size(26.dp)
@@ -315,7 +304,7 @@ fun MeProfileScreen(
 
             // Awards Card matching reference screenshot
             MeFeaturedCard(
-                icon = Icons.Rounded.EmojiEvents,
+                icon = AppIcons.EmojiEvents,
                 iconBg = BrandBlueSoft,
                 iconTint = TrophyGold,
                 title = "Awards",
@@ -326,7 +315,7 @@ fun MeProfileScreen(
 
             // Achievements Card matching reference screenshot
             MeFeaturedCard(
-                icon = Icons.Rounded.SportsEsports,
+                icon = AppIcons.SportsEsports,
                 iconBg = AchievementLime.copy(alpha = 0.16f),
                 iconTint = Color(0xFF7CB518),
                 title = "Achievements",
@@ -344,7 +333,7 @@ fun MeProfileScreen(
                     .fillMaxWidth()
             ) {
                 MeMenuRow(
-                    icon = Icons.Rounded.Leaderboard,
+                    icon = AppIcons.Leaderboard,
                     iconBg = BrandBlue,
                     title = "Leaderboard (Join More Users)",
                     testTag = "me_leaderboard_row",
@@ -379,7 +368,7 @@ fun MeProfileScreen(
             ) {
                 Column {
                     MeMenuRow(
-                        icon = Icons.AutoMirrored.Rounded.HelpOutline,
+                        icon = AppIcons.HelpOutline,
                         iconBg = TrophyGreen,
                         title = "Help",
                         testTag = "me_help_row",
@@ -395,7 +384,7 @@ fun MeProfileScreen(
                     )
                     HorizontalDivider(color = DividerLight, modifier = Modifier.padding(start = 60.dp))
                     MeMenuRow(
-                        icon = Icons.Rounded.AssignmentTurnedIn,
+                        icon = AppIcons.AssignmentTurnedIn,
                         iconBg = PrivacyIndigo,
                         title = "Privacy Rights",
                         testTag = "me_privacy_rights_row",
@@ -403,7 +392,7 @@ fun MeProfileScreen(
                     )
                     HorizontalDivider(color = DividerLight, modifier = Modifier.padding(start = 60.dp))
                     MeMenuRow(
-                        icon = Icons.Rounded.ManageAccounts,
+                        icon = AppIcons.ManageAccounts,
                         iconBg = PrivacyTeal,
                         title = "Privacy Preferences",
                         testTag = "me_privacy_prefs_row",
@@ -421,7 +410,7 @@ fun MeProfileScreen(
                     .fillMaxWidth()
             ) {
                 MeMenuRow(
-                    icon = if (state.adsRemoved || !state.appConfig.adsEnabled) Icons.Rounded.CheckCircle else Icons.Rounded.Block,
+                    icon = if (state.adsRemoved || !state.appConfig.adsEnabled) Icons.Rounded.CheckCircle else AppIcons.Block,
                     iconBg = if (state.adsRemoved || !state.appConfig.adsEnabled) TrophyGreen else DangerRed,
                     title = when {
                         !state.appConfig.adsEnabled -> "Ads Disabled Globally"
@@ -847,7 +836,7 @@ fun AchievementsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = if (unlocked) Icons.Rounded.EmojiEvents else Icons.Rounded.SportsEsports,
+                                imageVector = if (unlocked) AppIcons.EmojiEvents else AppIcons.SportsEsports,
                                 contentDescription = ach.title,
                                 tint = if (unlocked) TrophyGold else InkMuted,
                                 modifier = Modifier.size(26.dp)
@@ -1093,7 +1082,7 @@ fun SupportScreen(onBack: () -> Unit) {
                     fontWeight = FontWeight.SemiBold
                 )
                 Icon(
-                    imageVector = if (helpExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    imageVector = if (helpExpanded) AppIcons.ExpandLess else AppIcons.ExpandMore,
                     contentDescription = "Toggle Help Center",
                     tint = SupportHeaderBlue
                 )
@@ -1133,7 +1122,7 @@ fun SupportScreen(onBack: () -> Unit) {
                                         modifier = Modifier.weight(1f)
                                     )
                                     Icon(
-                                        imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                        imageVector = if (expanded) AppIcons.ExpandLess else AppIcons.ExpandMore,
                                         contentDescription = null,
                                         tint = InkMuted
                                     )
@@ -1271,7 +1260,7 @@ fun SubScreenTopBar(title: String, onBack: () -> Unit) {
                     .testTag("subscreen_back_button")
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBackIos,
+                    imageVector = AppIcons.ArrowBackIos,
                     contentDescription = "Back",
                     tint = BrandBlue
                 )

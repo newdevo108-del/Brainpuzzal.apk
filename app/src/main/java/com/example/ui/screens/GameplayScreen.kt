@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import com.example.ui.theme.AppIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -39,18 +40,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.NearMe
-import androidx.compose.material.icons.rounded.PlayCircleOutline
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -212,7 +206,7 @@ fun GameplayScreen(
                 modifier = Modifier.testTag("gameplay_back_button")
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBackIos,
+                    imageVector = AppIcons.ArrowBackIos,
                     contentDescription = "Back",
                     tint = BrandBlue,
                     modifier = Modifier.size(22.dp)
@@ -279,7 +273,7 @@ fun GameplayScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.NearMe,
+                        imageVector = AppIcons.NearMe,
                         contentDescription = "Arrows left",
                         tint = ArrowNavy,
                         modifier = Modifier.size(16.dp)
@@ -537,7 +531,7 @@ fun GameplayScreen(
                         modifier = Modifier.testTag("zoom_out_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Remove,
+                            imageVector = AppIcons.Remove,
                             contentDescription = "Zoom out",
                             tint = InkSecondary,
                             modifier = Modifier.size(18.dp)
@@ -591,7 +585,7 @@ fun GameplayScreen(
                         else -> "+3"
                     }
                     BoosterCircleButton(
-                        icon = Icons.Rounded.Lightbulb,
+                        icon = AppIcons.Lightbulb,
                         iconTint = TrophyGold,
                         label = "Hint",
                         badgeText = hintBadge,
@@ -603,7 +597,7 @@ fun GameplayScreen(
 
                 // Grid Booster Ruler Button
                 BoosterCircleButton(
-                    icon = Icons.Rounded.Straighten,
+                    icon = AppIcons.Straighten,
                     iconTint = PrivacyIndigo,
                     label = "Grid",
                     badgeText = if (puzzleState.gridGuideEnabled) "ON" else null,
@@ -781,7 +775,7 @@ private fun OutOfLivesModal(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Icon(
-                            imageVector = Icons.Rounded.PlayCircleOutline,
+                            imageVector = AppIcons.PlayCircleOutline,
                             contentDescription = null,
                             tint = Color.White,
                             modifier = Modifier.size(20.dp)
@@ -948,7 +942,7 @@ private fun WinnerCelebrationOverlay(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.EmojiEvents,
+                            imageVector = AppIcons.EmojiEvents,
                             contentDescription = null,
                             tint = TrophyGold,
                             modifier = Modifier.size(18.dp)

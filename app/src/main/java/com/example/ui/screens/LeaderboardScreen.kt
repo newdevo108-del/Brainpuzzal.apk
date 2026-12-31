@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import com.example.ui.theme.AppIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,10 +21,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -84,7 +82,7 @@ fun LeaderboardScreen(
                     modifier = Modifier.testTag("leaderboard_back_button")
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBackIos,
+                        imageVector = AppIcons.ArrowBackIos,
                         contentDescription = "Back",
                         tint = BrandBlue
                     )
@@ -144,7 +142,7 @@ fun LeaderboardScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Groups,
+                                imageVector = AppIcons.Groups,
                                 contentDescription = "Live players",
                                 tint = BrandBlue,
                                 modifier = Modifier.size(16.dp)
@@ -337,7 +335,7 @@ fun LeaderboardScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.EmojiEvents,
+                                        imageVector = AppIcons.EmojiEvents,
                                         contentDescription = null,
                                         tint = TrophyGold,
                                         modifier = Modifier.size(42.dp)

@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.Image
+import com.example.ui.theme.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
@@ -474,7 +474,7 @@ fun DailyWeeklyScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.EmojiEvents,
+                                imageVector = AppIcons.EmojiEvents,
                                 contentDescription = "Weekly Challenge paused",
                                 tint = InkSecondary,
                                 modifier = Modifier.size(32.dp)
@@ -519,7 +519,7 @@ fun DailyWeeklyScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = if (completed) Icons.Rounded.CheckCircle else Icons.Rounded.EmojiEvents,
+                                    imageVector = if (completed) Icons.Rounded.CheckCircle else AppIcons.EmojiEvents,
                                     contentDescription = challenge.title,
                                     tint = if (completed) TrophyGreen else TrophyGold,
                                     modifier = Modifier.size(26.dp)
