@@ -1,0 +1,239 @@
+package com.example.data
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.util.Log
+import android.util.Patterns
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import com.example.R
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+import com.google.firebase.Firebase
+import com.google.firebase.auth.ActionCodeSettings
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.auth
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+
+tailrec fun Context?.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
+    val listener = FirebaseAuth.AuthStateListener { auth ->
+        trySend(auth.currentUser)
+    }
+    addAuthStateListener(listener)
+    awaitClose { removeAuthStateListener(listener) }
+}
+
+fun attemptAutoSignIn(
+    context: Context,
+    credentialManager: CredentialManager,
+    onAuthSuccess: () -> Unit,
+    onUnauthenticated: () -> Unit,
+    scope: CoroutineScope
+) {
+    if (Firebase.auth.currentUser != null) {
+        onAuthSuccess()
+        return
+    }
+    val activity = context.findActivity() ?: run {
+        onUnauthenticated()
+        return
+    }
+    val clientId = try {
+        context.getString(R.string.default_web_client_id)
+    } catch (_: Exception) {
+        onUnauthenticated()
+        return
+    }
+    val googleIdOption = GetGoogleIdOption.Builder()
+        .setFilterByAuthorizedAccounts(true)
+        .setServerClientId(clientId)
+        .setAutoSelectEnabled(true)
+        .build()
+    val request = GetCredentialRequest.Builder()
+        .addCredentialOption(googleIdOption)
+        .build()
+    scope.launch {
+        try {
+            val cred = credentialManager.getCredential(activity, request).credential
+            if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
+                Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+                onAuthSuccess()
+            } else {
+                onUnauthenticated()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            onUnauthenticated()
+        }
+    }
+}
+
+fun onGoogleSignInClicked(
+    context: Context,
+    credentialManager: CredentialManager,
+    onAuthSuccess: () -> Unit,
+    onAuthError: (String) -> Unit,
+    scope: CoroutineScope,
+    onAuthCancelled: () -> Unit = {}
+) {
+    val activity = context.findActivity() ?: run {
+        onAuthError("Unable to launch Google Sign-In without an Activity context")
+        return
+    }
+    val clientId = try {
+        context.getString(R.string.default_web_client_id)
+    } catch (_: Exception) {
+        onAuthError("Google Sign-In configuration missing: default_web_client_id not found")
+        return
+    }
+    val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
+    val request = GetCredentialRequest.Builder()
+        .addCredentialOption(signInOption)
+        .build()
+    scope.launch {
+        try {
+            val cred = credentialManager.getCredential(activity, request).credential
+            if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
+                Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+                onAuthSuccess()
+            } else {
+                onAuthError("Unexpected credential type returned")
+            }
+        } catch (e: GetCredentialCancellationException) {
+            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
+            onAuthCancelled()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("Auth", "Google Sign-In failed", e)
+            onAuthError(e.localizedMessage ?: "Sign in failed")
+        }
+    }
+}
+
+/**
+ * Sends a passwordless Email Sign-In Link using Firebase Auth (requires Email Link enabled in Firebase Console).
+ */
+fun sendEmailSignInLink(
+    context: Context,
+    email: String,
+    localPrefs: LocalPrefsStore,
+    scope: CoroutineScope,
+    onLinkSent: () -> Unit,
+    onAuthError: (String) -> Unit
+) {
+    val trimmed = email.trim()
+    if (!Patterns.EMAIL_ADDRESS.matcher(trimmed).matches()) {
+        onAuthError("Enter a valid email address.")
+        return
+    }
+    val projectId = try {
+        context.getString(R.string.project_id)
+    } catch (_: Exception) {
+        "gen-lang-client-0165717226"
+    }
+    val settings = ActionCodeSettings.newBuilder()
+        .setUrl("https://$projectId.firebaseapp.com/emailSignIn")
+        .setHandleCodeInApp(true)
+        .setAndroidPackageName(context.packageName, true, null)
+        .build()
+
+    scope.launch {
+        try {
+            Firebase.auth.sendSignInLinkToEmail(trimmed, settings).await()
+            localPrefs.savePendingEmailForLink(trimmed)
+            onLinkSent()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("Auth", "Email sign-in link failed", e)
+            val code = (e as? FirebaseAuthException)?.errorCode
+            val msg = when (code) {
+                "ERROR_OPERATION_NOT_ALLOWED" ->
+                    "Email Link Sign-In is not yet enabled in your Firebase Console (Authentication → Sign-in method → Email/Password → Email link)."
+                else -> e.localizedMessage ?: "Could not send sign-in link to email."
+            }
+            onAuthError(msg)
+        }
+    }
+}
+
+/**
+ * Completes passwordless Email Sign-In Link verification from either an app deep link or pasted sign-in URL.
+ */
+fun completeEmailLinkSignIn(
+    email: String,
+    emailLink: String,
+    localPrefs: LocalPrefsStore,
+    scope: CoroutineScope,
+    onAuthSuccess: () -> Unit,
+    onAuthError: (String) -> Unit
+) {
+    val cleanEmail = email.trim()
+    val cleanLink = emailLink.trim()
+    if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+        onAuthError("Enter the email address that received the sign-in link.")
+        return
+    }
+    if (!Firebase.auth.isSignInWithEmailLink(cleanLink)) {
+        onAuthError("Please paste the full sign-in link from your email.")
+        return
+    }
+    scope.launch {
+        try {
+            Firebase.auth.signInWithEmailLink(cleanEmail, cleanLink).await()
+            localPrefs.clearPendingEmailForLink()
+            onAuthSuccess()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("Auth", "Email link sign-in failed", e)
+            onAuthError(e.localizedMessage ?: "Invalid or expired email sign-in link.")
+        }
+    }
+}
+
+fun signOutGoogle(
+    credentialManager: CredentialManager,
+    scope: CoroutineScope,
+    onSignOutComplete: () -> Unit = {}
+) {
+    scope.launch {
+        withContext(NonCancellable) {
+            try {
+                credentialManager.clearCredentialState(ClearCredentialStateRequest())
+            } catch (e: Exception) {
+                Log.w("Auth", "Failed to clear credential state: ${e.message}")
+            } finally {
+                Firebase.auth.signOut()
+                onSignOutComplete()
+            }
+        }
+    }
+}

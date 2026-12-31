@@ -1,0 +1,353 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidGuestId(id) {
+      return id is string && id.size() >= 18 && id.size() <= 40 && id.matches('^guest_[a-zA-Z0-9]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ('email' in request.auth.token &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email == 'sk853649@gmail.com' &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidUserProfile(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 120)) &&
+             (!('phoneNumber' in data) || data.phoneNumber == null || (data.phoneNumber is string && data.phoneNumber.size() <= 32)) &&
+             data.currentLevel is int && data.currentLevel >= 1 && data.currentLevel <= 100000 &&
+             data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 1000000000 &&
+             data.puzzlesSolved is int && data.puzzlesSolved >= 0 && data.puzzlesSolved <= 100000 &&
+             data.hintsRemaining is int && data.hintsRemaining >= 0 && data.hintsRemaining <= 999 &&
+             data.avatarColorIndex is int && data.avatarColorIndex >= 0 && data.avatarColorIndex <= 7 &&
+             data.completedDailyDates is list && data.completedDailyDates.size() <= 400 &&
+             (data.completedDailyDates.size() == 0 || data.completedDailyDates[0] is string) &&
+             data.completedWeeklyIds is list && data.completedWeeklyIds.size() <= 200 &&
+             (data.completedWeeklyIds.size() == 0 || data.completedWeeklyIds[0] is string) &&
+             data.unlockedAchievements is list && data.unlockedAchievements.size() <= 50 &&
+             (data.unlockedAchievements.size() == 0 || data.unlockedAchievements[0] is string) &&
+             data.banned is bool &&
+             data.adsRemoved is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.avatarColorIndex is int && data.avatarColorIndex >= 0 && data.avatarColorIndex <= 7 &&
+             data.currentLevel is int && data.currentLevel >= 1 && data.currentLevel <= 100000 &&
+             data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 1000000000 &&
+             data.puzzlesSolved is int && data.puzzlesSolved >= 0 && data.puzzlesSolved <= 100000 &&
+             data.visible is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChallenge(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.challengeType is string && data.challengeType in ['DAILY', 'WEEKLY'] &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 32 &&
+             data.difficulty is string && data.difficulty in ['LOW', 'EASY', 'MEDIUM', 'HARD', 'EXPERT', 'MASTER'] &&
+             data.gridSize is int && data.gridSize >= 4 && data.gridSize <= 12 &&
+             data.seed is int && data.seed >= 0 && data.seed <= 999999999 &&
+             data.rewardPoints is int && data.rewardPoints >= 10 && data.rewardPoints <= 10000 &&
+             data.active is bool &&
+             data.createdBy is string && isValidId(data.createdBy) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAppConfig(data) {
+      return data.adsEnabled is bool &&
+             (!('gameDifficulty' in data) || (data.gameDifficulty is string && data.gameDifficulty in ['AUTO', 'LOW', 'HARD', 'EXPERT', 'MASTER'])) &&
+             (!('weeklyChallengesEnabled' in data) || data.weeklyChallengesEnabled is bool) &&
+             (!('weeklyLeaderboardResetEnabled' in data) || data.weeklyLeaderboardResetEnabled is bool) &&
+             (!('hintsEnabled' in data) || data.hintsEnabled is bool) &&
+             data.announcementTitle is string && data.announcementTitle.size() <= 100 &&
+             data.announcementBody is string && data.announcementBody.size() <= 400 &&
+             data.announcementActive is bool &&
+             data.maintenanceMode is bool &&
+             data.updatedBy is string && isValidId(data.updatedBy) &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.grantedAt is timestamp && data.grantedAt <= request.time;
+    }
+
+    function isValidGuestPlayer(data) {
+      return data.guestId is string && isValidGuestId(data.guestId) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.avatarColorIndex is int && data.avatarColorIndex >= 0 && data.avatarColorIndex <= 7 &&
+             data.currentLevel is int && data.currentLevel >= 1 && data.currentLevel <= 100000 &&
+             data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 1000000000 &&
+             data.puzzlesSolved is int && data.puzzlesSolved >= 0 && data.puzzlesSolved <= 100000 &&
+             data.banned is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- COLLECTION RULES ---
+
+    // 1. Private User Profiles (contains email PII: restricted strictly to owner and admin)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().banned == false &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'currentLevel', 'totalScore',
+                         'puzzlesSolved', 'hintsRemaining', 'avatarColorIndex',
+                         'completedDailyDates', 'completedWeeklyIds', 'unlockedAchievements',
+                         'banned', 'adsRemoved', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'phoneNumber', 'currentLevel', 'totalScore',
+                         'puzzlesSolved', 'hintsRemaining', 'avatarColorIndex',
+                         'completedDailyDates', 'completedWeeklyIds', 'unlockedAchievements',
+                         'banned', 'adsRemoved', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'displayName', 'currentLevel', 'totalScore', 'puzzlesSolved',
+                             'hintsRemaining', 'banned', 'adsRemoved', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           isOwner(userId) &&
+                           existing().banned == false &&
+                           incoming().banned == false &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'displayName', 'email', 'phoneNumber', 'currentLevel', 'totalScore',
+                             'puzzlesSolved', 'hintsRemaining', 'avatarColorIndex',
+                             'completedDailyDates', 'completedWeeklyIds', 'unlockedAchievements',
+                             'adsRemoved', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // 2. Public Non-PII Leaderboard (split collection: no email or private data; read-only public access for visible entries)
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && (existing().visible == true || isOwner(userId) || isAdmin());
+      allow list: if existing().visible == true || isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       (isOwner(userId) || isAdmin()) &&
+                       incoming().userId == userId &&
+                       (isAdmin() || incoming().visible == true) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'avatarColorIndex', 'currentLevel',
+                         'totalScore', 'puzzlesSolved', 'visible', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'avatarColorIndex', 'currentLevel',
+                         'totalScore', 'puzzlesSolved', 'visible', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'displayName', 'avatarColorIndex', 'currentLevel',
+                             'totalScore', 'puzzlesSolved', 'visible', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           isOwner(userId) &&
+                           existing().visible == true &&
+                           incoming().visible == true &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'displayName', 'avatarColorIndex', 'currentLevel',
+                             'totalScore', 'puzzlesSolved', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // 3. Dynamic Daily & Weekly Challenges (Admin-managed; active challenges are public non-PII)
+    match /challenges/{challengeId} {
+      allow get: if isValidId(challengeId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(challengeId) &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'title', 'challengeType', 'dateKey', 'difficulty',
+                         'gridSize', 'seed', 'rewardPoints', 'active',
+                         'createdBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'challengeType', 'dateKey', 'difficulty',
+                         'gridSize', 'seed', 'rewardPoints', 'active',
+                         'createdBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidChallenge(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(challengeId) &&
+                       isValidChallenge(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'challengeType', 'dateKey', 'difficulty',
+                         'gridSize', 'seed', 'rewardPoints', 'active', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(challengeId);
+    }
+
+    // 4. Global App Config, Game Control Difficulty & AdMob/Announcement Controls (public non-PII read)
+    match /app_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'global';
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(configId) &&
+                       configId == 'global' &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'adsEnabled', 'announcementTitle', 'announcementBody',
+                         'announcementActive', 'maintenanceMode', 'updatedBy', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'adsEnabled', 'gameDifficulty', 'weeklyChallengesEnabled',
+                         'weeklyLeaderboardResetEnabled', 'hintsEnabled',
+                         'announcementTitle', 'announcementBody',
+                         'announcementActive', 'maintenanceMode', 'updatedBy', 'updatedAt'
+                       ]) &&
+                       isValidAppConfig(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(configId) &&
+                       configId == 'global' &&
+                       isValidAppConfig(incoming()) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'adsEnabled', 'gameDifficulty', 'weeklyChallengesEnabled',
+                         'weeklyLeaderboardResetEnabled', 'hintsEnabled',
+                         'announcementTitle', 'announcementBody',
+                         'announcementActive', 'maintenanceMode', 'updatedBy', 'updatedAt'
+                       ]);
+
+      allow delete: if false;
+    }
+
+    // 5. Trusted Admin Role Registry
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+                               isValidId(adminUid) &&
+                               incoming().keys().hasAll(['email', 'grantedAt']) &&
+                               incoming().keys().hasOnly(['email', 'grantedAt']) &&
+                               isValidAdminRecord(incoming());
+      allow delete: if isAdmin() && isValidId(adminUid) && request.auth.uid != adminUid;
+    }
+
+    // 6. Zero-PII Guest Player Records (High-entropy guestId self-sync; listing & deletion strictly Admin-only)
+    match /guest_players/{guestId} {
+      allow get: if isValidGuestId(guestId);
+      allow list: if isAdmin();
+
+      allow create: if isValidGuestId(guestId) &&
+                       incoming().guestId == guestId &&
+                       incoming().banned == false &&
+                       incoming().keys().hasAll([
+                         'guestId', 'displayName', 'avatarColorIndex', 'currentLevel',
+                         'totalScore', 'puzzlesSolved', 'banned', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'guestId', 'displayName', 'avatarColorIndex', 'currentLevel',
+                         'totalScore', 'puzzlesSolved', 'banned', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidGuestPlayer(incoming());
+
+      allow update: if isValidGuestId(guestId) &&
+                       isValidGuestPlayer(incoming()) &&
+                       incoming().guestId == existing().guestId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'displayName', 'currentLevel', 'totalScore', 'puzzlesSolved',
+                             'banned', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           existing().banned == false &&
+                           incoming().banned == false &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'displayName', 'avatarColorIndex', 'currentLevel',
+                             'totalScore', 'puzzlesSolved', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidGuestId(guestId);
+    }
+  }
+}

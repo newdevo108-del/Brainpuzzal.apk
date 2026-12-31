@@ -1,0 +1,366 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player profile, progression, completed challenges, and moderation status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in profile and leaderboard."
+        },
+        "email": {
+          "type": "string",
+          "description": "Private email address (PII, restricted to owner and admin)."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Private verified phone number (PII, restricted to owner and admin)."
+        },
+        "currentLevel": {
+          "type": "integer",
+          "description": "Highest unlocked puzzle level (starts at 1)."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Cumulative player score across levels and challenges."
+        },
+        "puzzlesSolved": {
+          "type": "integer",
+          "description": "Total number of arrow puzzles solved."
+        },
+        "hintsRemaining": {
+          "type": "integer",
+          "description": "Available hints count."
+        },
+        "avatarColorIndex": {
+          "type": "integer",
+          "description": "Avatar accent color index (0..7)."
+        },
+        "completedDailyDates": {
+          "type": "array",
+          "description": "List of completed daily challenge date keys (YYYY-MM-DD), bounded to 400 items."
+        },
+        "completedWeeklyIds": {
+          "type": "array",
+          "description": "List of completed weekly challenge IDs, bounded to 200 items."
+        },
+        "unlockedAchievements": {
+          "type": "array",
+          "description": "List of unlocked achievement IDs, bounded to 50 items."
+        },
+        "banned": {
+          "type": "boolean",
+          "description": "Moderation flag controlled exclusively by admins."
+        },
+        "adsRemoved": {
+          "type": "boolean",
+          "description": "Whether ad-free status is active for this player."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "currentLevel",
+        "totalScore",
+        "puzzlesSolved",
+        "hintsRemaining",
+        "avatarColorIndex",
+        "completedDailyDates",
+        "completedWeeklyIds",
+        "unlockedAchievements",
+        "banned",
+        "adsRemoved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard record for global score rankings.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player display name."
+        },
+        "avatarColorIndex": {
+          "type": "integer",
+          "description": "Avatar accent color index (0..7)."
+        },
+        "currentLevel": {
+          "type": "integer",
+          "description": "Current level reached by the player."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Total score used for highest-to-lowest leaderboard ranking."
+        },
+        "puzzlesSolved": {
+          "type": "integer",
+          "description": "Total puzzles solved."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "True for active non-banned players visible on the public leaderboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "avatarColorIndex",
+        "currentLevel",
+        "totalScore",
+        "puzzlesSolved",
+        "visible",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "Admin-managed dynamic Daily or Weekly puzzle challenge.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Challenge display title."
+        },
+        "challengeType": {
+          "type": "string",
+          "enum": ["DAILY", "WEEKLY"],
+          "description": "Type of challenge."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Date key (YYYY-MM-DD) or week key (YYYY-Www)."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["LOW", "EASY", "MEDIUM", "HARD", "EXPERT", "MASTER"],
+          "description": "Difficulty tier."
+        },
+        "gridSize": {
+          "type": "integer",
+          "description": "Grid dimension (4 to 12)."
+        },
+        "seed": {
+          "type": "integer",
+          "description": "Deterministic generator seed."
+        },
+        "rewardPoints": {
+          "type": "integer",
+          "description": "Bonus score awarded upon completion."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the challenge is published to players."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the admin who created the challenge."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "title",
+        "challengeType",
+        "dateKey",
+        "difficulty",
+        "gridSize",
+        "seed",
+        "rewardPoints",
+        "active",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application settings, AdMob ads toggle, and announcement banner.",
+      "type": "object",
+      "properties": {
+        "adsEnabled": {
+          "type": "boolean",
+          "description": "Global AdMob ads ON/OFF switch."
+        },
+        "gameDifficulty": {
+          "type": "string",
+          "enum": ["AUTO", "LOW", "HARD", "EXPERT", "MASTER"],
+          "description": "Admin-controlled global game difficulty tier (AUTO, LOW, HARD, EXPERT, or MASTER)."
+        },
+        "announcementTitle": {
+          "type": "string",
+          "description": "Title of the in-app announcement banner."
+        },
+        "announcementBody": {
+          "type": "string",
+          "description": "Body text of the in-app announcement."
+        },
+        "announcementActive": {
+          "type": "boolean",
+          "description": "Whether the announcement banner is shown to users."
+        },
+        "maintenanceMode": {
+          "type": "boolean",
+          "description": "Optional maintenance notice flag."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who last updated settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "adsEnabled",
+        "announcementTitle",
+        "announcementBody",
+        "announcementActive",
+        "maintenanceMode",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin role assignment document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Admin email address."
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when admin role was granted."
+        }
+      },
+      "required": ["email", "grantedAt"]
+    },
+    "GuestPlayer": {
+      "title": "GuestPlayer",
+      "description": "Non-PII guest player record with unique generated name, visible to Admins in the Admin Control Panel.",
+      "type": "object",
+      "properties": {
+        "guestId": {
+          "type": "string",
+          "description": "High-entropy unique guest identifier prefixed with guest_."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Unique generated guest player name (e.g. Guest-K7M4P)."
+        },
+        "avatarColorIndex": {
+          "type": "integer",
+          "description": "Avatar accent color index (0..7)."
+        },
+        "currentLevel": {
+          "type": "integer",
+          "description": "Current puzzle level reached by the guest."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Total score accumulated by the guest."
+        },
+        "puzzlesSolved": {
+          "type": "integer",
+          "description": "Total puzzles solved by the guest."
+        },
+        "banned": {
+          "type": "boolean",
+          "description": "Moderation flag controlled exclusively by admins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "guestId",
+        "displayName",
+        "avatarColorIndex",
+        "currentLevel",
+        "totalScore",
+        "puzzlesSolved",
+        "banned",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player profiles and saved game progress."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII global leaderboard entries."
+    },
+    "/guest_players/{guestId}": {
+      "schema": { "$ref": "#/entities/GuestPlayer" },
+      "description": "Zero-PII guest player activity records for Admin Control Panel visibility."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/Challenge" },
+      "description": "Dynamic Daily and Weekly puzzle challenges."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global app configuration, ads toggle, and announcements."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role lookup collection."
+    }
+  }
+}
